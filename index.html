@@ -70,6 +70,15 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--coral);outline-off
 .panel-navy .lede{color:#C7D3DE;font-size:0.85rem;line-height:1.5;max-width:26rem;position:relative;z-index:1;}
 .tema-liste{position:relative;z-index:1;margin-top:1.1rem;display:flex;flex-direction:column;gap:0.6rem;}
 .tema-item{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:0.9rem;padding:0.75rem 0.95rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.13);border-radius:16px;text-decoration:none;color:#fff;transition:background 0.18s ease;}
+.gruppe{position:relative;z-index:1;margin-top:0.8rem;border:1px solid rgba(255,255,255,0.13);border-radius:18px;background:rgba(255,255,255,0.03);overflow:hidden;}
+.gruppe summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1rem;color:#fff;}
+.gruppe summary::-webkit-details-marker{display:none;}
+.gruppe summary::after{content:"▾";margin-left:auto;font-size:0.9rem;color:#C7D3DE;transition:transform .15s;}
+.gruppe[open] summary::after{transform:rotate(180deg);}
+.gruppe .gik{font-size:1.2rem;}
+.gruppe .gtit{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:500;}
+.gruppe .gnr{font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.14);border-radius:999px;padding:0.1rem 0.5rem;color:#E4ECF2;}
+.gruppe .tema-liste{margin:0;padding:0 0.7rem 0.8rem;}
 .tema-item:hover{background:rgba(255,255,255,0.1);}
 .tema-item .ikon{width:2.6rem;height:2.6rem;display:grid;place-items:center;background:rgba(255,255,255,0.1);border-radius:12px;color:#F5EDE0;font-size:1.15rem;}
 .tema-item .info{min-width:0;}
@@ -166,20 +175,17 @@ details.mer[open] summary .chev{transform:rotate(180deg);}
   <div class="panel-navy">
     <h2 class="serif">Det vi jobber med</h2>
     <p class="lede">Noen ord er nye. Andre henter vi fram igjen for å se hva du husker.</p>
-    <div class="tema-liste">
-      <a class="tema-item" href="revisjon.html">
-        <span class="ikon" aria-hidden="true">🔁</span>
-        <span class="info"><span class="fag ny">Ny</span><span class="navn">Revisjon – ting du har lært</span></span>
+    <details class="gruppe" open>
+      <summary><span class="gik">🧪</span><span class="gtit">Naturfag – stoffer og kjemi</span><span class="gnr">5</span></summary>
+      <div class="tema-liste">
+      <a class="tema-item" href="stoffer-kjokken.html">
+        <span class="ikon" aria-hidden="true">🥤</span>
+        <span class="info"><span class="fag ny">Ny</span><span class="navn">Stoffer i kjøkkenet – smoothie og egg</span></span>
         <span class="pil">→</span>
       </a>
       <a class="tema-item" href="stoffer-sodastream.html">
         <span class="ikon" aria-hidden="true">🫧</span>
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Stoffer og SodaStream</span></span>
-        <span class="pil">→</span>
-      </a>
-      <a class="tema-item" href="stoffer-kjokken.html">
-        <span class="ikon" aria-hidden="true">🥤</span>
-        <span class="info"><span class="fag ny">Ny</span><span class="navn">Stoffer i kjøkkenet – smoothie og egg</span></span>
         <span class="pil">→</span>
       </a>
       <a class="tema-item" href="stoffer-oppgaver.html">
@@ -192,6 +198,16 @@ details.mer[open] summary .chev{transform:rotate(180deg);}
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Kjemisk reaksjon – kjennetegn</span></span>
         <span class="pil">→</span>
       </a>
+      <a class="tema-item" href="naturfag-uke45-sky.html">
+        <span class="ikon" aria-hidden="true">☁️</span>
+        <span class="info"><span class="fag ny">Lekse</span><span class="navn">Hvordan dannes en sky? – naturfag</span></span>
+        <span class="pil">→</span>
+      </a>
+      </div>
+    </details>
+    <details class="gruppe" open>
+      <summary><span class="gik">📖</span><span class="gtit">Bøker og lesing</span><span class="gnr">7</span></summary>
+      <div class="tema-liste">
       <a class="tema-item" href="det-morke-nettet-7-13.html">
         <span class="ikon" aria-hidden="true">📖</span>
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Det mørke nettet – side 7–13</span></span>
@@ -217,6 +233,31 @@ details.mer[open] summary .chev{transform:rotate(180deg);}
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Tolke i boka om Iris</span></span>
         <span class="pil">→</span>
       </a>
+      <a class="tema-item" href="les-mellom-linjene.html">
+        <span class="ikon" aria-hidden="true">🕵️</span>
+        <span class="info"><span class="fag ny">Ny</span><span class="navn">Les mellom linjene</span></span>
+        <span class="pil">→</span>
+      </a>
+      <a class="tema-item" href="antonio-nusa.html">
+        <span class="ikon" aria-hidden="true">⚽</span>
+        <span class="info"><span class="fag ny">Lekse</span><span class="navn">Antonio Nusa – norsk</span></span>
+        <span class="pil">→</span>
+      </a>
+      </div>
+    </details>
+    <details class="gruppe" open>
+      <summary><span class="gik">⚖️</span><span class="gtit">Samfunn og verdier</span><span class="gnr">1</span></summary>
+      <div class="tema-liste">
+      <a class="tema-item" href="rasisme-diskriminering.html">
+        <span class="ikon" aria-hidden="true">⚖️</span>
+        <span class="info"><span class="fag ny">Ny</span><span class="navn">Rettferdig og urettferdig – Rosa Parks</span></span>
+        <span class="pil">→</span>
+      </a>
+      </div>
+    </details>
+    <details class="gruppe">
+      <summary><span class="gik">🔤</span><span class="gtit">Ord og setninger</span><span class="gnr">5</span></summary>
+      <div class="tema-liste">
       <a class="tema-item" href="ord-tolke.html">
         <span class="ikon" aria-hidden="true">🔎</span>
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Hva betyr tolke?</span></span>
@@ -225,6 +266,11 @@ details.mer[open] summary .chev{transform:rotate(180deg);}
       <a class="tema-item" href="ord-danne.html">
         <span class="ikon" aria-hidden="true">🧩</span>
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Hva betyr danne?</span></span>
+        <span class="pil">→</span>
+      </a>
+      <a class="tema-item" href="ord-og-betydning.html">
+        <span class="ikon" aria-hidden="true">📖</span>
+        <span class="info"><span class="fag ny">Ny</span><span class="navn">Ord og betydning</span></span>
         <span class="pil">→</span>
       </a>
       <a class="tema-item" href="skriv-videre.html">
@@ -237,26 +283,21 @@ details.mer[open] summary .chev{transform:rotate(180deg);}
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Min mening – og hvorfor</span></span>
         <span class="pil">→</span>
       </a>
-      <a class="tema-item" href="naturfag-uke45-sky.html">
-        <span class="ikon" aria-hidden="true">☁️</span>
-        <span class="info"><span class="fag ny">Lekse</span><span class="navn">Hvordan dannes en sky? – naturfag</span></span>
+      </div>
+    </details>
+    <details class="gruppe">
+      <summary><span class="gik">🔁</span><span class="gtit">Repetisjon</span><span class="gnr">1</span></summary>
+      <div class="tema-liste">
+      <a class="tema-item" href="revisjon.html">
+        <span class="ikon" aria-hidden="true">🔁</span>
+        <span class="info"><span class="fag ny">Ny</span><span class="navn">Revisjon – ting du har lært</span></span>
         <span class="pil">→</span>
       </a>
-      <a class="tema-item" href="antonio-nusa.html">
-        <span class="ikon" aria-hidden="true">⚽</span>
-        <span class="info"><span class="fag ny">Lekse</span><span class="navn">Antonio Nusa – norsk</span></span>
-        <span class="pil">→</span>
-      </a>
-      <a class="tema-item" href="les-mellom-linjene.html">
-        <span class="ikon" aria-hidden="true">🕵️</span>
-        <span class="info"><span class="fag ny">Ny</span><span class="navn">Les mellom linjene</span></span>
-        <span class="pil">→</span>
-      </a>
-      <a class="tema-item" href="ord-og-betydning.html">
-        <span class="ikon" aria-hidden="true">📖</span>
-        <span class="info"><span class="fag ny">Ny</span><span class="navn">Ord og betydning</span></span>
-        <span class="pil">→</span>
-      </a>
+      </div>
+    </details>
+    <details class="gruppe">
+      <summary><span class="gik">🤝</span><span class="gtit">Sosialt og språkøkter</span><span class="gnr">4</span></summary>
+      <div class="tema-liste">
       <a class="tema-item" href="kan-jeg-fa-lane-2.html">
         <span class="ikon" aria-hidden="true">🤝</span>
         <span class="info"><span class="fag ny">Ny</span><span class="navn">Kan jeg få låne? 2 – ja, nei og ikke til stede</span></span>
@@ -277,7 +318,8 @@ details.mer[open] summary .chev{transform:rotate(180deg);}
         <span class="info"><span class="fag">Spill</span><span class="navn">Detektiv Edel – seks nøkler</span></span>
         <span class="pil">→</span>
       </a>
-    </div>
+      </div>
+    </details>
   </div>
 
   <details class="mer">
