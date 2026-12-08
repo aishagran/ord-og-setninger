@@ -72,10 +72,10 @@ let sessionId=null;
 try{ sessionId=localStorage.getItem(SESSION_KEY); }catch(e){}
 try{
   if(!sessionId || !EdelsData.getSession(sessionId) || EdelsData.getSession(sessionId).status==='completed'){
-    sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'naturfag'});
+    sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'samfunnsfag'});
     try{ localStorage.setItem(SESSION_KEY,sessionId); }catch(e){}
   }
-}catch(e){ sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'naturfag'}); }
+}catch(e){ sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'samfunnsfag'}); }
 
 const JA='Ja, urettferdig', NEI='Nei, rettferdig';
 const FORMS=['Fast','Flytende','Gass'];

@@ -155,9 +155,13 @@
         const answered=(s.trials||[]).filter(t=>t.firstResponse!=null||(t.supports&&t.supports.length));
         const lines=answered.map(t=>{
           const r=(t.firstResponse==null?'—':String(t.firstResponse));
-          const q=String(t.question||'').slice(-110);
+          const q=String(t.question||'').slice(-190);
           const sup=(t.supports&&t.supports.length)?' (hjelp: '+t.supports.length+')':'';
-          return q+'\n→ '+r+sup;
+          let out=q+'\n→ '+r+sup;
+          (t.supports||[]).forEach(x=>{ if(x.responseAfter) out+='\n   · etter hjelp (nivå '+x.level+'): '+x.responseAfter; });
+          if(t.supportRemovedResponse&&t.supportRemovedResponse.response) out+='\n   · senere forsøk uten hjelp: '+t.supportRemovedResponse.response;
+          if(t.generalization&&t.generalization.response) out+='\n   · ny situasjon: '+t.generalization.response;
+          return out;
         });
         const when=(s.completedAt||'').slice(0,10);
         const payload={

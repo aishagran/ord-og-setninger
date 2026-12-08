@@ -53,6 +53,8 @@ if(typeof EdelsData==='undefined'){
 }
 const DAG2=false;
 const ETTER=/[?&]etter\b/.test(location.search);
+const DEL2=!ETTER&&/[?&]del=2\b/.test(location.search);
+let _FK='ikke åpnet'; try{ const f=JSON.parse(localStorage.getItem('edels_forklaring_diskriminering')||'null'); if(f) _FK=(f.done?'lest ':'påbegynt ')+new Date(f.ts).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'}); }catch(e){}
 // ---- Kontroll av gjentakelse: første gang er utgangspunktet ----
 const _RK='edels_done_'+location.pathname.split('/').pop()+location.search.replace(/[?&]igjen\b/,'');
 let _runs=0; try{ _runs=parseInt(localStorage.getItem(_RK)||'0',10)||0; }catch(e){}
@@ -66,17 +68,9 @@ function lockOrRender(fn){
     document.getElementById('unlockBtn').onclick=()=>{ window._unlocked=true; fn(); };
   } else fn();
 }
-const TITLE=(ETTER?'Filmen om Benjamin – etter filmen (samtale, ett spørsmål om gangen)':'Filmen om Benjamin – før filmen (kjennetegn, rasisme, diskriminering)')+RUNTAG;
-const SESSION_KEY='edels_film_benjamin_v1_'+(ETTER?'etter':'for')+'_session';
+const TITLE=(ETTER?'Filmen om Benjamin – etter filmen (samtale, ett spørsmål om gangen)':(DEL2?'Filmen om Benjamin – del 2, etter forklaringen (forklaring '+_FK+')':'Filmen om Benjamin – del 1, før forklaringen (kjennetegn, rasisme, diskriminering)'))+RUNTAG;
 const GOAL=ETTER?'post_film_discussion_one_question_at_a_time_racism_discrimination_observation':'pre_film_kjennetegn_rasisme_diskriminering_baseline_teach_retest_then_benjamin_intro_and_single_observation_task';
-let sessionId=null;
-try{ sessionId=localStorage.getItem(SESSION_KEY); }catch(e){}
-try{
-  if(!sessionId || !EdelsData.getSession(sessionId) || EdelsData.getSession(sessionId).status==='completed'){
-    sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'naturfag'});
-    try{ localStorage.setItem(SESSION_KEY,sessionId); }catch(e){}
-  }
-}catch(e){ sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'naturfag'}); }
+const sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'samfunnsfag'});
 
 const JA='Ja, diskriminering', NEI='Nei';
 const FORMS=['Fast','Flytende','Gass'];
@@ -84,22 +78,23 @@ const VOCAB='';
 const H=(a,b,c)=>[{lvl:1,type:'reformulation',text:a},{lvl:2,type:'contextual_cue',text:b},{lvl:6,type:'sentence_start',text:c}];
 // type: intro | read | teach | open | yn | vocab (åpent, uten hjelp; retest=true = samme felt etter undervisning)
 const YN=(id,tgt,sit,ans)=>({id,stage:'Diskriminering?',type:'yn',tt:'classify_discrimination',target:tgt,s:sit,q:'Er dette diskriminering?',ans,opts:[JA,NEI]});
-const D1=[
+const D1A=[
  {id:'intro',type:'intro'},
  {id:'k0',stage:'Start',type:'vocab',tt:'concept_definition',target:'kjennetegn_person_hva_betyr',q:'Hva betyr «kjennetegn»? Si det med dine egne ord. Det går bra å skrive «jeg vet ikke».'},
  {id:'r0',stage:'Start',type:'vocab',tt:'concept_definition',target:'rasisme_hva_betyr_film',q:'Hva betyr «rasisme»? Si det med dine egne ord. Det går bra å skrive «jeg vet ikke».'},
- {id:'d0',stage:'Start',type:'vocab',tt:'concept_definition',target:'diskriminering_hva_betyr_film',q:'Hva betyr «diskriminering»? Si det med dine egne ord. Det går bra å skrive «jeg vet ikke».'},
- {id:'t1',type:'teach',head:'1. Kjennetegn',text:'Et kjennetegn er noe som kan beskrive en person.\n• Hår er et kjennetegn.\n• Briller er et kjennetegn.\n• Høyde er et kjennetegn.\n• Hudfarge er et kjennetegn.\n\nEt kjennetegn sier hvordan en person ser ut. Det sier ikke hvor mye en person er verdt. Alle er like mye verdt.',img:'img/kjennetegn.jpg'},
- {id:'kj1',stage:'Kjennetegn',type:'open',tt:'concept_production',target:'kjennetegn_nevn_to',q:'Nevn to kjennetegn som kan beskrive en person.',hints:H('Hvordan ser en person ut? Tenk på hår, øyne og høyde.','For eksempel hårfarge, briller eller høyde. Hudfarge er også et kjennetegn.','To kjennetegn er')},
- {id:'t2',type:'teach',head:'2. Rasisme og diskriminering',text:'Rasisme handler om ideer eller handlinger knyttet til hudfarge eller bakgrunn.\n(En idé er en tanke.)\n\nDiskriminering er å behandle noen urettferdig på grunn av et kjennetegn.\n• Bare elever med briller får være med i leken. Det er diskriminering.\n\nRasisme er galt. Diskriminering er urettferdig.',img:'img/diskriminering.jpg'},
+ {id:'d0',stage:'Start',type:'vocab',tt:'concept_definition',target:'diskriminering_hva_betyr_film',q:'Hva betyr «diskriminering»? Si det med dine egne ord. Det går bra å skrive «jeg vet ikke».'}
+];
+const D1B=[
+ {id:'intro',type:'intro'},
+ {id:'kj1',stage:'Kjennetegn',type:'open',tt:'concept_production',target:'kjennetegn_nevn_to_etter_forklaring',q:'Nevn to kjennetegn som kan beskrive en person.',hints:H('Hvordan ser en person ut? Tenk på hår, øyne og høyde.','For eksempel hårfarge, briller eller høyde. Hudfarge er også et kjennetegn.','To kjennetegn er')},
  YN('y1','diskr_briller','Bare elever med briller får være med i leken.',JA),
  YN('y2','diskr_skoene','Alle elever må ta av skoene inne.',NEI),
  YN('y3','diskr_fotballtrener','En fotballtrener sier: «Du får ikke være med på laget fordi du har brun hud.»',JA),
- {id:'k0r',stage:'Nå en gang til',type:'vocab',retest:'k0',q:'Hva betyr «kjennetegn»? Si det med dine egne ord.'},
- {id:'r0r',stage:'Nå en gang til',type:'vocab',retest:'r0',q:'Hva betyr «rasisme»? Si det med dine egne ord.'},
- {id:'d0r',stage:'Nå en gang til',type:'vocab',retest:'d0',q:'Hva betyr «diskriminering»? Si det med dine egne ord.'},
- {id:'bj',type:'teach',head:'3. Filmen',text:'Dette er en alvorlig historie. Du kan lese den sammen med en voksen. Du kan stoppe når du vil.\n\nBenjamin Hermansen var 15 år og bodde på Holmlia. Han ble drept i 2001. Drapet var rasistisk motivert. Filmen forteller historien hans.',img:'img/mange-mennesker.jpg'},
- {id:'kino',type:'teach',head:'Før du går inn i kinoen',text:'«Se etter én ting i filmen som viser rasisme eller diskriminering.»\n\nDu trenger ikke skrive noe nå. Etter filmen snakker vi om det du så.',img:'img/kino.jpg'},
+ {id:'k0r',rb:'k0',stage:'Nå en gang til',type:'vocab',tt:'concept_definition_after_teaching',target:'kjennetegn_person_hva_betyr_etter_forklaring',q:'Hva betyr «kjennetegn»? Si det med dine egne ord.'},
+ {id:'r0r',rb:'r0',stage:'Nå en gang til',type:'vocab',tt:'concept_definition_after_teaching',target:'rasisme_hva_betyr_etter_forklaring',q:'Hva betyr «rasisme»? Si det med dine egne ord.'},
+ {id:'d0r',rb:'d0',stage:'Nå en gang til',type:'vocab',tt:'concept_definition_after_teaching',target:'diskriminering_hva_betyr_etter_forklaring',q:'Hva betyr «diskriminering»? Si det med dine egne ord.'},
+ {id:'bj',type:'teach',head:'Filmen',text:'Dette er en alvorlig historie. Du kan lese den sammen med en voksen. Du kan stoppe når du vil.\n\nBenjamin Hermansen var 15 år og bodde på Holmlia. Han ble drept i 2001. Drapet var rasistisk motivert. Filmen forteller historien hans.',img:'img/mange-mennesker.jpg'},
+ {id:'kino',type:'teach',head:'Før du går inn i kinoen',text:'«Se etter én ting i filmen som viser rasisme eller diskriminering.»\n\nDu trenger ikke skrive noe nå. Etter filmen snakker vi om det du så.',img:'img/kino.jpg'}
 ];
 // Dag 2: ingen forklaring, ingen hjelp før første svar
 const D3=[
@@ -111,7 +106,7 @@ const D3=[
  {id:'f5',stage:'Spørsmål 5',type:'open',tt:'application_reasoning',target:'film_hva_kunne_andre_gjort',q:'Hva kunne andre ha gjort?',hints:H('Hvem så det som skjedde?','Tenk på hva menneskene i byen gjorde da Rosa Parks ble tatt.','Andre kunne')},
  {id:'f6',stage:'Hvis du vil',type:'vocab',tt:'optional_question',target:'film_noe_du_lurer_paa',q:'Er det noe du lurer på? Du kan skrive «jeg vil ikke svare».'}
 ];
-const PLAN=ETTER?D3:D1;
+const PLAN=ETTER?D3:(DEL2?D1B:D1A);
 const ITEMS=PLAN.filter(s=>['open','yn','vocab'].includes(s.type));
 let planIdx=0; const answers={}, trialIds={}, started=new Set();
 let hintN=0, curHint=null, firstSavedFor=null;
@@ -122,7 +117,7 @@ function speak(t,s){ speechSynthesis.cancel(); const u=new SpeechSynthesisUttera
   if(s){ try{ EdelsData.addSupport(sessionId,ensureTrial(s),1,'repetition_read_aloud','Les opp trykket',null); }catch(e){} } }
 function trialOf(s){ return s.retest?PLAN.find(x=>x.id===s.retest):s; }
 function ensureTrial(s){ const b=trialOf(s); if(trialIds[b.id]) return trialIds[b.id];
-  trialIds[b.id]=EdelsData.startTrial(sessionId,{target:b.target,researchGoal:GOAL,taskType:b.tt||'word_meaning',modality:'written',condition:'film_benjamin|'+(DAG2?'dag2':'dag1')+'|'+b.type+'|'+(b.stage||''),question:(b.s?b.s+' ':'')+b.q,context:b.id,retentionIntervalDays:DAG2?3:0});
+  trialIds[b.id]=EdelsData.startTrial(sessionId,{target:b.target,researchGoal:GOAL,taskType:b.tt||'word_meaning',modality:'written',condition:'film_benjamin|'+(DAG2?'dag2':'dag1')+'|'+b.type+'|'+(b.stage||''),question:(b.s?b.s+' ':'')+b.q+(b.rb?(()=>{ try{ const o=JSON.parse(localStorage.getItem('edels_fb_base')||'{}'); return o[b.rb]!=null?' [del 1, før forklaring: «'+o[b.rb]+'»]':''; }catch(e){ return ''; } })():''),context:b.id,retentionIntervalDays:DAG2?3:0});
   return trialIds[b.id]; }
 function markStarted(t){ if(started.has(t))return; started.add(t); EdelsData.responseStarted(sessionId,t); }
 function setProgress(){ const s=PLAN[planIdx]; const n=ITEMS.indexOf(s)+1;
@@ -147,7 +142,7 @@ function next(){ planIdx++; hintN=0; curHint=null; render(); }
 function render(){
   setProgress(); const s=PLAN[planIdx]; if(!s) return renderEnd(); shownAt=Date.now(); window.scrollTo(0,0);
   if(s.type==='intro'){
-    const t=ETTER?'Nå har du sett filmen.\nVi snakker om én ting om gangen. Du kan svare høyt først, og så skrive.\nDu kan skrive «jeg vil ikke svare».':'I dag skal vi lære tre ord: kjennetegn, rasisme og diskriminering.\nSå hører du kort om filmen vi skal se.\nDu skriver med dine egne ord. Du kan skrive «jeg vet ikke».';
+    const t=ETTER?'Nå har du sett filmen.\nVi snakker om én ting om gangen. Du kan svare høyt først, og så skrive.\nDu kan skrive «jeg vil ikke svare».':(DEL2?'Nå har du lest forklaringen.\nNå skal du prøve. Du skriver med dine egne ord. Du kan skrive «jeg vet ikke».\nTil slutt hører du kort om filmen vi skal se.':'I dag skal vi lære tre ord: kjennetegn, rasisme og diskriminering.\nFørst svarer du på tre spørsmål. Så får du lese en forklaring. Så prøver du igjen.\nDu skriver med dine egne ord. Du kan skrive «jeg vet ikke».');
     host.innerHTML=`<section class="card"><div class="step">Naturfag</div><p class="q">Filmen om Benjamin</p><div class="laer">${esc(t)}</div><div class="btns"><button onclick="next()">Start →</button></div></section>`;
   } else if(s.type==='teach'){
     host.innerHTML=`<section class="card"><div class="step">Les</div><p class="q">${esc(s.head||'Husk-kort')}</p><div class="laer">${esc(s.text||VOCAB)}</div>${s.img?'<img onerror="this.style.display=\'none\'" src="'+s.img+'" alt="" style="width:100%;border-radius:14px;margin-top:.8rem">':''}<div class="btns"><button onclick="next()">Jeg har lest →</button><button class="secondary" onclick="speak(${esc(JSON.stringify(s.text||VOCAB))})">🔊 Les opp</button></div></section>`;
@@ -181,13 +176,13 @@ function needHelp(){ const s=PLAN[planIdx]; const t=ensureTrial(s);
 function saveOpen(){ const s=PLAN[planIdx], el=document.getElementById('ans');
   if(!el.value.trim()){alert('Skriv et svar først. Du kan skrive «jeg vet ikke».');return}
   const t=ensureTrial(s);
-  if(hintN===0){ EdelsData.saveFirstResponse(sessionId,t,el.value,{source:'film_benjamin_ui',latencyMs:Date.now()-shownAt}); answers[s.id]={text:el.value,hjelp:[]}; if(s.type==='vocab'&&!s.retest){} }
+  if(hintN===0){ EdelsData.saveFirstResponse(sessionId,t,el.value,{source:'film_benjamin_ui',latencyMs:Date.now()-shownAt}); answers[s.id]={text:el.value,hjelp:[]}; if(!DEL2&&!ETTER&&s.type==='vocab'){ try{ const o=JSON.parse(localStorage.getItem('edels_fb_base')||'{}'); o[s.id]=el.value; localStorage.setItem('edels_fb_base',JSON.stringify(o)); }catch(e){} } if(s.type==='vocab'&&!s.retest){} }
   else logPrevHint(s);
   if(s.type==='vocab'&&s.retest){ const b=PLAN.find(x=>x.id===s.retest); const bt=ensureTrial(b); EdelsData.saveSupportRemoved(sessionId,bt,el.value);
     answers[s.retest].after=el.value; answers[s.id]={text:el.value,hjelp:[],isRetest:true}; delete answers[s.id]; }
   next(); }
 function renderEnd(){ markDone();EdelsData.finishAndSubmit(sessionId);
-  host.innerHTML=`<section class="card"><div class="ok">Bra jobbet, Edel! 🌸 Bra jobbet.</div><div id="sendStatus" class="small" style="margin-top:.6rem"></div></section>`;
+  host.innerHTML=`<section class="card"><div class="ok">Bra jobbet, Edel! 🌸 Bra jobbet.</div>${(!ETTER&&!DEL2)?'<p class="q">Nå skal du lese en forklaring.</p><div class="btns"><button onclick="location.href=\'forklaring-diskriminering.html\'">Les forklaringen →</button></div>':''}<div id="sendStatus" class="small" style="margin-top:.6rem"></div></section>`;
   const el=document.getElementById('sendStatus'); el.textContent='Sender til mamma …';
   const sentOK=()=>{ try{ const x=EdelsData.getSession(sessionId); return !!(x&&x.submission&&x.submission.status==='sent'); }catch(e){ return false; } };
   const manual=async()=>{ el.textContent='Sender …';

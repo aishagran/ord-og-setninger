@@ -68,14 +68,7 @@ function lockOrRender(fn){
 const TITLE=(DAG2?'Ordetektiv – dag 2 (uten ny forklaring)':'Ordetektiv – kjennetegn og diskriminering')+RUNTAG;
 const SESSION_KEY='edels_ord_detektiv_v1_'+(DAG2?'dag2':'dag1')+'_session';
 const GOAL=DAG2?'retention_kjennetegn_diskriminering_then_rasisme_context_clues_transfer_day2':'context_clues_detective_kjennetegn_diskriminering_baseline_text_clues_own_sentence_retest';
-let sessionId=null;
-try{ sessionId=localStorage.getItem(SESSION_KEY); }catch(e){}
-try{
-  if(!sessionId || !EdelsData.getSession(sessionId) || EdelsData.getSession(sessionId).status==='completed'){
-    sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'norsk'});
-    try{ localStorage.setItem(SESSION_KEY,sessionId); }catch(e){}
-  }
-}catch(e){ sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'norsk'}); }
+const sessionId=EdelsData.createSession({title:TITLE,researchGoal:GOAL,schoolSubject:'norsk'});
 
 const JA='Ja, kjemisk reaksjon', NEI='Nei';
 const FORMS=['Fast','Flytende','Gass'];
