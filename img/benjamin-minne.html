@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benjamin, Rudolf og den stygge andungen</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F6F1E6;--paper:#FFFEFA;--navy:#1C2C42;--navy-2:#29455F;--ink:#1B2438;--muted:#746F66;--coral:#BE6E56;--coral-soft:#F3DFD6;--rule:#E4DCCB;--green:#E4F0DF;--shadow:0 12px 34px rgba(28,44,66,0.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at 10% 0%,#FFF9EE 0,transparent 24rem),var(--cream);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:auto;padding:1.4rem 1.2rem 3rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top strong{font-family:'Fraunces',serif;font-weight:600;font-size:1.2rem}
+.top a{color:inherit;text-decoration:none}
+.small{font-size:0.82rem;color:var(--muted);margin-top:0.15rem}
+.pill{background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:0.5rem 0.9rem;font-weight:700;font-size:0.85rem;flex-shrink:0;white-space:nowrap}
+.progress{height:8px;background:var(--rule);border-radius:9px;overflow:hidden;margin-top:0.9rem}
+.bar{height:100%;background:var(--coral);width:6%;transition:width 0.25s ease}
+.card{background:var(--paper);border:1px solid rgba(28,44,66,0.08);border-radius:22px;padding:1.4rem;margin-top:1rem;box-shadow:0 7px 24px rgba(28,44,66,0.045)}
+.step{font-weight:700;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--coral)}
+.hero{width:100%;max-height:420px;object-fit:contain;border-radius:16px;margin:0.9rem 0;display:block;background:var(--cream)}
+.story{background:var(--cream);border:1px dashed var(--rule);border-radius:14px;padding:0.85rem 1rem;font-size:0.95rem;color:var(--ink);line-height:1.6;margin-top:0.6rem;white-space:pre-line}
+.laer{background:var(--green);border:1px solid #CFE4CA;border-radius:14px;padding:0.9rem 1rem;font-size:0.95rem;color:#2F5137;line-height:1.65;margin-top:0.6rem;white-space:pre-line}
+.q{font-family:'Fraunces',serif;font-size:1.22rem;font-weight:500;line-height:1.34;margin-top:0.9rem;white-space:pre-line}
+.mic{font-size:0.82rem;color:var(--muted);margin-top:0.4rem}
+textarea,input[type=text]{width:100%;font:inherit;font-family:'Inter',sans-serif;border:2px solid var(--rule);border-radius:14px;padding:0.85rem;background:var(--paper);min-height:52px;margin-top:0.6rem;color:var(--ink)}
+textarea{min-height:90px;margin-top:0.9rem}
+textarea:focus,input:focus{outline:2px solid var(--coral);outline-offset:1px;border-color:var(--coral)}
+.flex-row{display:flex;align-items:center;gap:0.7rem;margin-top:0.5rem}
+.flex-row label{min-width:6.2rem;font-weight:600}
+.flex-row input{margin-top:0}
+.btns{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.9rem}
+button{border:0;border-radius:999px;padding:0.7rem 1.1rem;font:inherit;font-weight:700;font-size:0.88rem;background:var(--navy);color:#EDE6D6;cursor:pointer}
+button.secondary{background:var(--coral-soft);color:#7A4530}
+button:disabled{opacity:0.45;cursor:default}
+.hidden{display:none}
+.ok{background:var(--green);color:#3E6C4A;padding:0.8rem 1rem;border-radius:14px;margin-top:0.9rem;font-weight:600}
+.later{text-align:center;margin:1.6rem 0 .5rem}.later.hidden{display:none}.linkbtn{background:none;color:var(--muted);font-weight:500;font-size:.8rem;text-decoration:underline;padding:.5rem}.sendbtn{background:var(--coral);color:#fff;margin-top:.7rem}
+.opts{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem}.opts button{background:var(--paper);color:var(--navy);border:2px solid var(--rule);font-size:1rem;padding:.8rem 1.3rem}.opts button.picked{background:var(--navy);color:#EDE6D6;border-color:var(--navy)}.opts button:disabled{opacity:.7}.ordbig{font-family:"Fraunces",serif;font-size:1.7rem;font-weight:600;color:var(--navy)}.chips{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem}.chip{background:var(--paper);color:var(--ink);border:2px solid var(--rule);border-radius:14px;text-align:left;font-weight:500;font-size:.95rem;padding:.7rem .9rem}.chip.sel{background:var(--green);border-color:#9CC79A}.stm{border-top:1px solid var(--rule);padding:.7rem 0}.stm p{font-size:.98rem;line-height:1.45}.stm .opts{margin-top:.4rem}.stm .opts button{font-size:.9rem;padding:.55rem 1rem}.gloss{background:var(--cream);border:1px dashed var(--rule);border-radius:12px;padding:.6rem .8rem;font-size:.85rem;color:var(--muted);line-height:1.5;margin-top:.6rem;white-space:pre-line}.inl{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;border:2px solid var(--rule);border-radius:14px;padding:.55rem .7rem;margin-top:.9rem;background:var(--paper)}.inl .pf{font-weight:600;color:var(--navy)}.inl input{flex:1;min-width:8rem;border:0;margin:0;padding:.3rem;min-height:36px;background:transparent}.inl input:focus{outline:none}.inl:focus-within{border-color:var(--coral)}.ikke{background:var(--coral-soft);border:1px solid #E8C9BA;border-radius:14px;padding:.8rem 1rem;font-size:.95rem;color:#7A4530;line-height:1.6;margin-top:.6rem;white-space:pre-line}
+@media(max-width:600px){main{padding:1rem 0.9rem 3rem}.card{padding:1.05rem}.q{font-size:1.1rem}}
+</style>
+<body><main>
+<div class="top"><div><strong>🕯️ Benjamin og andre historier</strong><div class="small">Les og snakk sammen · ca. 5 min</div></div><div class="pill" id="count">1 av 6</div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="stepHost"></div></main>
+<script>
+const CARDS=[{"head": "1. Se på bildet", "img": "img/lys-minne.jpg", "text": "Mange mennesker står sammen med lys i hendene.\nDe er imot rasisme.\n\nSnakk sammen:\n• Hva ser du på bildet?"}, {"head": "2. Benjamin", "text": "Benjamin var en gutt som bodde på Holmlia.\nHan hadde mørk hud. Det er et kjennetegn.\nNoen mennesker behandlet ham urettferdig på grunn av hudfargen hans.\nÅ behandle noen urettferdig på grunn av hudfarge kan være rasisme.\nMange mennesker viste at de var imot rasisme.\nAlle mennesker fortjener å bli behandlet med respekt."}, {"head": "3. Rudolf – se på bildene", "img": "img/rudolf-fordommer.jpg", "text": "1. Rudolf har en rød nese som lyser.\n2. Noen reinsdyr ler av Rudolf og holder ham utenfor.\n3. Julenissen ser at Rudolf kan lyse opp den tåkete natten.\n4. Rudolf leder sleden, og alle reinsdyrene flyr sammen.\n\nSnakk sammen:\n• Hvordan tror du Rudolf føler seg i bilde 2?\n• Hva forandrer seg i bilde 3?"}, {"head": "4. Rudolf og fordommer", "text": "Rudolf har en rød nese. Det er et kjennetegn.\nDe andre reinsdyrene gjorde narr av ham på grunn av nesen hans.\nDet var urettferdig å behandle Rudolf dårlig på grunn av utseendet hans.\nDette er et eksempel på fordommer.\nHvis noen blir stengt ute eller behandlet dårlig på grunn av et kjennetegn, kan det være diskriminering.\n\nDette er ikke rasisme. Rudolf er et reinsdyr, og det handler om utseende, ikke om hudfarge hos mennesker."}, {"head": "5. Den stygge andungen", "text": "En liten andunge var grå og større enn de andre.\nStørrelsen og fargen er kjennetegn.\nDe andre dyrene dyttet ham og ropte stygge ting.\nDe behandlet ham urettferdig på grunn av hvordan han så ut.\nAndungen ble trist og dro langt av sted.\nSenere så han seg selv i vannet. Han var ikke en and. Han var en vakker svane.\n\nDet var aldri noe galt med andungen. Det var de andre som behandlet ham dårlig."}, {"head": "6. Snakk sammen", "text": "• Hva betyr «kjennetegn»?\n• Hva er urettferdig behandling?\n• Hva er likt hos Benjamin, Rudolf og andungen?\n  (Tips: på grunn av hva ble de behandlet dårlig?)\n• Hva er forskjellen? (Tips: hudfarge og rasisme.)\n• Hvordan kan vi vise respekt for andre?"}]
+const KEY='edels_benjamin_minne';
+let cardStart=Date.now(), dwell=[], sayN=0;
+function leave(){ dwell[i]=(dwell[i]||0)+(Date.now()-cardStart); cardStart=Date.now(); }
+function save(done){ try{ localStorage.setItem(KEY,JSON.stringify({ts:new Date().toISOString(),done:!!done,dwell:dwell,say:sayN})); }catch(e){} }
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let i=0; save(false);
+function speak(t){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/\n/g,' ')); u.lang='nb-NO'; u.rate=0.9; speechSynthesis.speak(u); }
+function render(){
+  const c=CARDS[i], last=i===CARDS.length-1;
+  document.getElementById('count').textContent=(i+1)+' av '+CARDS.length;
+  document.getElementById('bar').style.width=Math.round((i+1)/CARDS.length*100)+'%';
+  window.scrollTo(0,0);
+  document.getElementById('stepHost').innerHTML=`<section class="card"><div class="step">Les</div><p class="q">${esc(c.head)}</p><div class="laer">${esc(c.text)}</div>${c.img?'<img onerror="this.style.display=\'none\'" src="'+c.img+'" alt="" style="width:100%;border-radius:14px;margin-top:.8rem">':''}
+  <div class="btns">${i>0?'<button class="secondary" id="back">← Tilbake</button>':''}${last?'<button id="go">Ferdig ✔</button>':'<button id="nxt">Neste →</button>'}<button class="secondary" id="say">🔊 Les opp</button></div></section>`;
+  document.getElementById('say').onclick=()=>{ sayN++; speak(c.head+'. '+c.text); };
+  if(i>0) document.getElementById('back').onclick=()=>{leave();i--;render();};
+  if(last){ save(true); document.getElementById('go').onclick=()=>{ leave(); save(true); location.href='index.html'; }; }
+  else document.getElementById('nxt').onclick=()=>{leave();i++;render();};
+}
+render();
+</script></body></html>
