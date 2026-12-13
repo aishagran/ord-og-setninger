@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel for voksne – Edels verden</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F6F1E6;--paper:#FFFEFA;--navy:#1C2C42;--ink:#1B2438;--muted:#746F66;--coral:#BE6E56;--coral-soft:#F3DFD6;--rule:#E4DCCB;--green:#E4F0DF;--gtext:#3E6C4A;--amber:#F6E9C8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:auto;padding:1.2rem 1rem 3rem}
+h1,h2{font-family:'Fraunces',serif;font-weight:600}
+h1{font-size:1.5rem}h2{font-size:1.15rem;margin:1.2rem 0 .5rem}
+.small{font-size:.8rem;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:1rem;margin-top:.8rem}
+input,select{font:inherit;padding:.65rem .8rem;border:2px solid var(--rule);border-radius:12px;width:100%;margin-top:.5rem;background:#fff}
+button{border:0;border-radius:999px;padding:.6rem 1.1rem;font:inherit;font-weight:700;font-size:.85rem;background:var(--navy);color:#EDE6D6;cursor:pointer}
+button.sec{background:var(--coral-soft);color:#7A4530}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
+.tabs{display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap}
+.tabs button{background:var(--paper);color:var(--navy);border:2px solid var(--rule)}.tabs button.on{background:var(--navy);color:#EDE6D6;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+tr.klikk{cursor:pointer}tr.klikk:hover{background:var(--cream)}
+.pill{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--cream);border:1px solid var(--rule)}
+.pill.g{background:var(--green);color:var(--gtext)}.pill.a{background:var(--amber)}.pill.r{background:var(--coral-soft);color:#7A4530}
+.trial{border-top:1px solid var(--rule);padding:.7rem 0}
+.q{font-size:.85rem;color:var(--muted);white-space:pre-line}
+.ans{font-weight:600;margin-top:.2rem;white-space:pre-line}
+.sup{font-size:.85rem;margin-top:.3rem;padding-left:.7rem;border-left:3px solid var(--coral-soft)}
+.err{color:#9B3B2A;margin-top:.6rem;font-size:.9rem}
+.hidden{display:none}
+@media(max-width:600px){th:nth-child(4),td:nth-child(4){display:none}}
+</style></head><body><main>
+<h1>Panel for voksne</h1><div class="small">Edels verden · bare for foreldre og fagfolk</div>
+
+<section class="card" id="login">
+  <div class="small">Logg inn for å se Edels svar.</div>
+  <input id="em" type="email" placeholder="E-post" autocomplete="username">
+  <input id="pw" type="password" placeholder="Passord" autocomplete="current-password">
+  <div class="row"><button id="go">Logg inn</button></div>
+  <div class="err" id="lerr"></div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="row"><button class="sec" id="out">Logg ut</button><button class="sec" id="rel">Oppdater</button><span class="small" id="stat"></span></div>
+  <div class="tabs"><button data-t="s" class="on">Økter</button><button data-t="o">Ord over tid</button></div>
+  <div id="vs"></div>
+  <div id="vo" class="hidden"></div>
+</section>
+</main>
+<script>
+const SB='https://nftjwwoammmivofkvxbn.supabase.co', KEY='sb_publishable_SabF296hUcI23MZtcS53NQ_6k6BkIDD';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOKEN=null, SESS=[];
+try{ TOKEN=sessionStorage.getItem('edel_panel_tok'); }catch(e){}
+
+async function login(){
+  $('lerr').textContent='';
+  try{
+    const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});
+    const j=await r.json(); if(!r.ok||!j.access_token) throw new Error(j.error_description||j.msg||('HTTP '+r.status));
+    TOKEN=j.access_token; try{sessionStorage.setItem('edel_panel_tok',TOKEN);}catch(e){}
+    $('pw').value=''; await load();
+  }catch(e){ $('lerr').textContent='Kunne ikke logge inn: '+e.message; }
+}
+function logout(){ TOKEN=null; try{sessionStorage.removeItem('edel_panel_tok');}catch(e){} $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+
+async function load(){
+  $('stat').textContent='Henter …';
+  const r=await fetch(SB+'/rest/v1/forsok?select=id,created_at,session_id,page,payload&order=created_at.desc&limit=1000',{headers:{apikey:KEY,Authorization:'Bearer '+TOKEN}});
+  if(r.status===401||r.status===403){ logout(); $('lerr').textContent='Innloggingen er utløpt, eller du mangler tilgang.'; return; }
+  if(!r.ok){ $('stat').textContent='Feil: HTTP '+r.status; return; }
+  const rows=await r.json();
+  // siste rad per økt (delvis sending først, fullført sist)
+  const m=new Map(); rows.forEach(x=>{ if(!m.has(x.session_id)) m.set(x.session_id,x); });
+  SESS=[...m.values()].map(x=>({row:x,s:x.payload||{}})).sort((a,b)=>String(b.row.created_at).localeCompare(String(a.row.created_at)));
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('stat').textContent=SESS.length+' økter';
+  viewSessions(); viewWords();
+}
+const fmt=t=>{ try{ return new Date(t).toLocaleString('no-NO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
+const mins=s=>{ try{ const a=new Date(s.startedAt),b=new Date(s.completedAt); const m=(b-a)/60000; return isFinite(m)?Math.round(m*10)/10+' min':'—'; }catch(e){ return '—'; } };
+const trials=s=>Array.isArray(s.trials)?s.trials:[];
+const answered=s=>trials(s).filter(t=>t.firstResponse!=null);
+const helped=s=>trials(s).filter(t=>t.supports&&t.supports.length).length;
+
+function viewSessions(){
+  const rows=SESS.map((x,i)=>{ const s=x.s,a=answered(s).length,h=helped(s);
+    return `<tr class="klikk" data-i="${i}"><td>${esc(fmt(x.row.created_at))}</td><td>${esc((s.meta&&s.meta.title)||x.row.page||'')}</td><td>${a}</td><td>${esc(mins(s))}</td><td>${h?'<span class="pill a">hjelp: '+h+'</span>':'<span class="pill g">uten hjelp</span>'}</td></tr>`; }).join('');
+  $('vs').innerHTML=`<div class="card"><table><tr><th>Dato</th><th>Økt</th><th>Svar</th><th>Tid</th><th>Hjelp</th></tr>${rows||'<tr><td colspan=5>Ingen økter ennå.</td></tr>'}</table></div><div id="det"></div>`;
+  document.querySelectorAll('#vs tr.klikk').forEach(tr=>tr.onclick=()=>detail(+tr.dataset.i));
+}
+function detail(i){
+  const s=SESS[i].s;
+  const body=trials(s).map(t=>{
+    const sup=(t.supports||[]).map(x=>`<div class="sup">💡 nivå ${esc(x.level)}: ${esc(x.content)}<br><b>→ ${esc(x.responseAfter||'(ingen svar)')}</b></div>`).join('');
+    const re=t.supportRemovedResponse&&t.supportRemovedResponse.response?`<div class="sup">🔁 senere forsøk uten hjelp: <b>${esc(t.supportRemovedResponse.response)}</b></div>`:'';
+    const ge=t.generalization&&t.generalization.response?`<div class="sup">🌍 ny situasjon: <b>${esc(t.generalization.response)}</b></div>`:'';
+    const meta=t.firstResponseMeta||{}; const lat=meta.latencyMs?Math.round(meta.latencyMs/1000)+' s':'';
+    const ok=meta.correct===true?'<span class="pill g">riktig</span>':meta.correct===false?'<span class="pill r">feil</span>':'';
+    return `<div class="trial"><div class="q">${esc(String(t.question||'').slice(-260))}</div><div class="ans">${esc(t.firstResponse==null?'—':t.firstResponse)} ${ok} <span class="small">${esc(lat)}</span></div>${sup}${re}${ge}</div>`;
+  }).join('');
+  $('det').innerHTML=`<div class="card"><h2>${esc((s.meta&&s.meta.title)||'Økt')}</h2><div class="small">${esc(fmt(s.startedAt))} · ${esc(mins(s))}</div>${body}</div>`;
+  $('det').scrollIntoView({behavior:'smooth'});
+}
+function viewWords(){
+  const keys=new Map();
+  SESS.forEach(x=>trials(x.s).forEach(t=>{ const k=String(t.target||'').split('_')[0]; if(k) keys.set(k,(keys.get(k)||0)+1); }));
+  const opts=[...keys.keys()].sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${keys.get(k)})</option>`).join('');
+  $('vo').innerHTML=`<div class="card"><div class="small">Velg ord eller tema. Svarene vises i tidsrekkefølge, med og uten hjelp.</div><select id="wsel"><option value="">Velg …</option>${opts}</select><div id="wout"></div></div>`;
+  $('wsel').onchange=()=>{ const k=$('wsel').value; if(!k){ $('wout').innerHTML=''; return; }
+    const list=[]; SESS.forEach(x=>trials(x.s).forEach(t=>{ if(String(t.target||'').split('_')[0]===k) list.push({at:t.createdAt||x.s.startedAt,t}); }));
+    list.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    $('wout').innerHTML=list.map(({at,t})=>{ const last=(t.supports||[]).filter(x=>x.responseAfter).slice(-1)[0];
+      return `<div class="trial"><div class="small">${esc(fmt(at))} · ${esc(t.target)}</div><div class="q">${esc(String(t.question||'').slice(-160))}</div><div class="ans">${esc(t.firstResponse==null?'—':t.firstResponse)}</div>${last?'<div class="sup">etter hjelp: <b>'+esc(last.responseAfter)+'</b></div>':''}${t.supportRemovedResponse&&t.supportRemovedResponse.response?'<div class="sup">uten hjelp senere: <b>'+esc(t.supportRemovedResponse.response)+'</b></div>':''}</div>`; }).join(''); };
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('vs').classList.toggle('hidden',b.dataset.t!=='s'); $('vo').classList.toggle('hidden',b.dataset.t!=='o'); });
+$('go').onclick=login; $('pw').addEventListener('keydown',e=>{ if(e.key==='Enter') login(); });
+$('out').onclick=logout; $('rel').onclick=load;
+if(TOKEN) load();
+</script></body></html>
