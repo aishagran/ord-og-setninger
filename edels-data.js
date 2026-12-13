@@ -6,6 +6,9 @@
   const DB_KEY='edels_verden_learning_db_v2';
   const QUEUE_KEY='edels_verden_formspree_queue_v2';
   const ENDPOINT='https://formspree.io/f/mqeolldg';
+  // Supabase (database). Public publishable key: insert-only via RLS.
+  const SB_URL='https://nftjwwoammmivofkvxbn.supabase.co';
+  const SB_KEY='sb_publishable_SabF296hUcI23MZtcS53NQ_6k6BkIDD';
 
   const now=()=>new Date().toISOString();
   const uuid=()=> (crypto.randomUUID ? crypto.randomUUID() :
@@ -129,6 +132,18 @@
     });
   }
 
+  // Best-effort copy of the session to the database. Never throws.
+  async function saveToDb(sessionId){
+    try{
+      const s=getSession(sessionId); if(!s) return false;
+      const body=JSON.stringify({session_id:s.sessionId,page:(s.meta&&s.meta.sourcePage)||'index.html',payload:s});
+      const r=await fetch(SB_URL+'/rest/v1/forsok',{method:'POST',
+        headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+        body,keepalive:body.length<60000});
+      return r.ok;
+    }catch(e){ return false; }
+  }
+
   // Queue + send: one Formspree request per completed session.
   function queueSession(sessionId){
     const s=getSession(sessionId); if(!s || s.status!=='completed') return false;
@@ -183,6 +198,7 @@
           keepalive:true // survive the page being closed right after "Ferdig!"
         });
         if(!r.ok) throw new Error('HTTP '+r.status);
+        if(!s.dbSentAt){ saveToDb(s.sessionId).then(ok=>{ if(ok) mutateSession(s.sessionId,x=>{x.dbSentAt=now();}); }); }
         mutateSession(s.sessionId,x=>{x.submission={status:'sent',submittedAt:now()};});
         q=q.filter(x=>x.sessionId!==item.sessionId); write(QUEUE_KEY,q);
       }catch(e){
@@ -190,6 +206,13 @@
         write(QUEUE_KEY,q); break;
       }
     }
+  }
+  // Retry/backfill: completed sessions that never reached the database (max 3 per call).
+  async function syncDb(){
+    try{
+      const todo=db().sessions.filter(x=>x.status==='completed'&&!x.dbSentAt).slice(0,3);
+      for(const x of todo){ if(await saveToDb(x.sessionId)) mutateSession(x.sessionId,y=>{y.dbSentAt=now();}); }
+    }catch(e){}
   }
   function finishAndSubmit(sessionId){
     completeSession(sessionId); queueSession(sessionId); flushQueue();
@@ -214,7 +237,8 @@
 
   window.EdelsData={createSession,getSession,startTrial,responseStarted,saveFirstResponse,addSupport,
     setSupportResponse,saveSupportRemoved,saveGeneralization,interpret,completeSession,queueSession,
-    flushQueue,finishAndSubmit,exportAll,exportCSV,DB_KEY,QUEUE_KEY};
+    flushQueue,saveToDb,syncDb,finishAndSubmit,exportAll,exportCSV,DB_KEY,QUEUE_KEY};
   addEventListener('online',flushQueue);
   setTimeout(flushQueue,1200);
+  setTimeout(syncDb,4000);
 })();
