@@ -73,7 +73,8 @@ async function load(){
   const rows=await r.json();
   // siste rad per økt (delvis sending først, fullført sist)
   const m=new Map(); rows.forEach(x=>{ if(!m.has(x.session_id)) m.set(x.session_id,x); });
-  SESS=[...m.values()].map(x=>({row:x,s:x.payload||{}})).sort((a,b)=>String(b.row.created_at).localeCompare(String(a.row.created_at)));
+  const when=x=>String((x.s.completedAt||x.s.startedAt)||x.row.created_at);
+  SESS=[...m.values()].map(x=>({row:x,s:x.payload||{}})).sort((a,b)=>when(b).localeCompare(when(a)));
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   $('stat').textContent=SESS.length+' økter';
   viewSessions(); viewWords();
@@ -86,7 +87,7 @@ const helped=s=>trials(s).filter(t=>t.supports&&t.supports.length).length;
 
 function viewSessions(){
   const rows=SESS.map((x,i)=>{ const s=x.s,a=answered(s).length,h=helped(s);
-    return `<tr class="klikk" data-i="${i}"><td>${esc(fmt(x.row.created_at))}</td><td>${esc((s.meta&&s.meta.title)||x.row.page||'')}</td><td>${a}</td><td>${esc(mins(s))}</td><td>${h?'<span class="pill a">hjelp: '+h+'</span>':'<span class="pill g">uten hjelp</span>'}</td></tr>`; }).join('');
+    return `<tr class="klikk" data-i="${i}"><td>${esc(fmt(s.completedAt||s.startedAt||x.row.created_at))}</td><td>${esc((s.meta&&s.meta.title)||x.row.page||'')}</td><td>${a}</td><td>${esc(mins(s))}</td><td>${h?'<span class="pill a">hjelp: '+h+'</span>':'<span class="pill g">uten hjelp</span>'}</td></tr>`; }).join('');
   $('vs').innerHTML=`<div class="card"><table><tr><th>Dato</th><th>Økt</th><th>Svar</th><th>Tid</th><th>Hjelp</th></tr>${rows||'<tr><td colspan=5>Ingen økter ennå.</td></tr>'}</table></div><div id="det"></div>`;
   document.querySelectorAll('#vs tr.klikk').forEach(tr=>tr.onclick=()=>detail(+tr.dataset.i));
 }
